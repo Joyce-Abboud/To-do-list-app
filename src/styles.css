@@ -1,0 +1,126 @@
+:root {
+    --offwhite: #F8F9FA;
+    --darkchar: #2B2D42;
+    --sage: #84A98C;
+    --terra: #E07A5F;
+}
+
+body {
+    background-color: var(--offwhite);
+    color: var(--darkchar);
+
+    padding: 0;
+    margin: 0;
+
+    display: grid;
+    grid-template-areas:
+        "header header"
+        "menu app ";
+
+    grid-template-columns: 200px 1fr;
+    grid-template-rows: 8% 1fr;
+}
+
+.navbar {
+    grid-area: header;
+    background: var(--sage);
+    padding-left: 3vw;
+
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 20px;
+}
+
+.menu {
+    grid-area: menu;
+    background: var(--terra);
+
+    padding-top: 10%;
+
+}
+
+.menu li {
+    list-style-type: none;
+}
+
+.app {
+    padding: 5vh 5vw;
+    grid-area: app;
+    height: 50%;
+    width: 50%;
+}
+
+.containerTodo {
+    border-bottom: 2px var(--sage) solid;
+    display: flex;
+    padding: 10px 15px;
+    gap: 10px;
+    justify-content: start;
+    align-items: center;
+}
+
+.check {
+    border: 1px var(--sage) solid;
+    height: 15px;
+    width: 15px;
+
+    display: flex;
+    justify-content: start;
+    align-items: start;
+}
+
+.check i {
+    height: 5px;
+    width: auto;
+    color: var(--offwhite);
+}
+
+.checked {
+    background: var(--sage);
+}
+
+
+.important {
+    color: orange;
+}
+
+dialog {
+    background: var(--offwhite);
+    border-color: var(--sage);
+    font-family: cursive;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+form> :nth-child(even) {
+    margin-bottom: 15px;
+}
+
+form input:focus,
+form textarea:focus {
+    outline: none;
+    border: 2px solid var(--terra);
+}
+
+.submitBtn {
+    background: var(--terra);
+    color: var(--offwhite);
+    border: none;
+    border-radius: 7px;
+    width: fit-content;
+    padding: 5px 10px;
+    align-self: center;
+}
+
+.newProjectBtn {
+    background: var(--terra);
+    color: var(--darkchar);
+    border: none;
+
+    margin-left: 15%;
+    cursor: pointer;
+}
