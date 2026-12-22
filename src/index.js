@@ -12,9 +12,9 @@ displayList();
 
 
 //tests
-createTodo("el3ab", "cpm2", "lyoum", "important", "le3eb", true);
-createTodo("el3ab", "heartopia", "lyoum", "important", "le3eb", true);
-createTodo("ekooul", "apple", "lyoum", "imp", "akel", true);
+createTodo("el3ab", "cpm2", "lyoum", "meduim", "le3eb", true);
+createTodo("el3ab", "heartopia", "lyoum", "high", "le3eb", true);
+createTodo("ekooul", "apple", "lyoum", "low", "akel", true);
 selectTodoByProject("le3eb");
 
 theList[2].editTodo("echrab", "m", "m", "m", "m", false);

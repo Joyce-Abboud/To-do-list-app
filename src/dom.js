@@ -1,4 +1,4 @@
-import { theList, projects, createTodo, constructNewProject, deleteTodo } from "./logic.js";
+import { theList, createTodo, constructNewProject, menuItems, deleteTodo, deleteProject } from "./logic.js";
 
 const body = document.querySelector("body");
 const app = document.createElement("div");
@@ -7,8 +7,6 @@ body.append(app);
 
 console.log(theList);
 const currentList = theList;
-
-
 
 let isVisible = false;
 
@@ -24,26 +22,27 @@ export function displayList() {
             const titleH = document.createElement("h3");
             const descriptionP = document.createElement("p");
             const dueDateP = document.createElement("p");
-            const priorityP = document.createElement("p");
+            const priorityP = document.createElement("i");
+            priorityP.className = "fa-brands fa-font-awesome";
             const completedP = document.createElement("P");
             console.log("hi");
 
             titleH.textContent = currentList[i].title;
             descriptionP.textContent = currentList[i].description;
             dueDateP.textContent = currentList[i].dueDate;
-            priorityP.textContent = currentList[i].priority;
 
             check.classList.add("check");
             containerTodo.classList.add("containerTodo")
             titleH.classList.add("title");
             descriptionP.classList.add("description");
             dueDateP.classList.add("dueDate");
-            if (currentList[i].priority == "important") {
-                priorityP.classList.add("important");
-            } else if (currentList[i].priority == "very important") {
-                priorityP.classList.add("veryImportant");
+
+            if (currentList[i].priority == "low") {
+                priorityP.classList.add("low");
+            } else if (currentList[i].priority == "meduim") {
+                priorityP.classList.add("meduim");
             } else {
-                priorityP.classList.add("notImportant");
+                priorityP.classList.add("high");
             }
 
             //it these if elses goes well with all the solid principles?
@@ -127,31 +126,33 @@ function hideMenu() {
 }
 
 export function displayMenu() {
+    document.querySelector(".menu")?.remove();
     isVisible = true;
-    const menuItems = [
-        { label: "All",/* action: () => displayList() */ },
-        // TTTTTTTTTTTTTTTTTOOOOOOOOOOOOOOOOOOODDDDDDDDDDDDDDOOOOOOOOOO
-        //{label :"Today", action: () => },
-        //{label :"Today", action: () => }
-    ]
-    projects.forEach((project) => {
-        menuItems.push(project);
-        console.log(menuItems);
-    })
 
     const menu = document.createElement("nav");
     menu.classList.add("menu");
     const ul = document.createElement("ul");
 
-    menuItems.forEach(({ label, /*action*/ }) => {
+    menuItems.forEach(({ label }) => {
         const li = document.createElement("li");
         li.textContent = label;
-        li.classList.add(label);
         li.style.cursor = "pointer";
 
-        //li.addEventListener("click", action);
+        const deleteProjectbtn = document.createElement("li");
+        deleteProjectbtn.className = "fa-solid fa-trash";
+        deleteProjectbtn.classList.add("deleteProjectbtn");
 
-        ul.append(li);
+
+        li.addEventListener("click", () => {
+            displayList(label);
+        });
+
+        deleteProjectbtn.addEventListener("click", () => {
+            deleteProject(label);
+            displayMenu();
+        });
+
+        ul.append(li, deleteProjectbtn);
     })
 
     const newProjectBtn = document.createElement('button');
@@ -161,6 +162,8 @@ export function displayMenu() {
 
     menu.append(ul, newProjectBtn);
     body.append(menu);
+
+    console.log(JSON.stringify(menuItems, null, 2));
 }
 
 export function addNewTodo() {
@@ -180,7 +183,7 @@ export function addNewTodo() {
     submitBtn.textContent = 'Save';
     submitBtn.addEventListener('click', (event) => {
         event.preventDefault();
-
+        dialog.close();
         let title = document.getElementById("inputTitle").value;
         let description = document.getElementById("inputDescription").value;
         let dueDate = document.getElementById("inputDueDate").value;
@@ -188,6 +191,7 @@ export function addNewTodo() {
         let project = document.getElementById("selectProject").value;
 
         createTodo(title, description, dueDate, priority, project, false);
+
 
     });
     dialog.append(closeBtn, formTitle, form, submitBtn);
@@ -270,7 +274,7 @@ function ShowTheForm() {
     //selectProject.style.width = "350px";
     selectProject.id = 'selectProject';
 
-    projects.forEach(({ value, selected }) => {
+    menuItems.forEach(({ value, selected }) => {
         const option = document.createElement("option");
         option.value = value;
         if (selected) {
@@ -304,7 +308,7 @@ export function addNewProject() {
 
     const labelTitle = document.createElement("label");
     labelTitle.textContent = 'Title: ';
-    labelTitle.htmlFor = 'inputitle';
+    labelTitle.htmlFor = 'inputitleProject';
 
     const inputTitle = document.createElement("input");
     inputTitle.type = 'text';
@@ -324,16 +328,10 @@ export function addNewProject() {
         constructNewProject(project);
         form.reset();
         dialog.close();
+        dialog.remove();
         displayMenu();
 
-        console.log(projects);
-
-
-
-        //THE TODOS TTTTTOOOOODDDDDDOOOOOOOOSSSSS ******************************************************************************////////////////////////////////////////////////////////////////////////////////////////////
-        //adding new project, ig actually this part, the hadling should be in the logic
-        // aslan abel ma balish zabet lcode ba3d 3ende add new project and filter by project - an hadling the due dates
-        //AND WHEN I CHECK A TODO, DO I WANT TO REMOVE IT FROM THE DOM? IF YES DO NEW FUNCTION
+        console.log(menuItems);
     });
 
     form.append(labelTitle, inputTitle, submitBtn);
@@ -341,4 +339,3 @@ export function addNewProject() {
     body.append(dialog);
     dialog.showModal();
 }
-

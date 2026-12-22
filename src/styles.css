@@ -80,9 +80,16 @@ body {
     background: var(--sage);
 }
 
+.low {
+    color: green;
+}
 
-.important {
+.meduim {
     color: orange;
+}
+
+.high {
+    color: red;
 }
 
 dialog {
@@ -123,4 +130,11 @@ form textarea:focus {
 
     margin-left: 15%;
     cursor: pointer;
+}
+
+ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-content: flex-start;
+    gap: 10px;
 }

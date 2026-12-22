@@ -1,7 +1,13 @@
-export { theList, projects, Todo }
+export { theList, Todo }
 
 const theList = [];
-const projects = [];
+
+export const menuItems = [
+    { label: "All",/* action: () => displayList() */ },
+    // TTTTTTTTTTTTTTTTTOOOOOOOOOOOOOOOOOOODDDDDDDDDDDDDDOOOOOOOOOO
+    //{label :"Today", action: () => },
+    //{label :"Today", action: () => }
+]
 
 class Todo {
     constructor(title, description, dueDate, priority, project, id, completed) {
@@ -62,7 +68,11 @@ export function selectTodoByProject(projectName) {
 }
 
 export function constructNewProject(newProject) {
-    projects.push(newProject);
+
+    menuItems.push({ "label": newProject });
 }
 
-//export function deleteProject{}
+export function deleteProject(label) {
+    let index = menuItems.indexOf(label);
+    menuItems.splice(index, 1);
+}
