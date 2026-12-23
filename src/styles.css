@@ -84,7 +84,7 @@ body {
     color: green;
 }
 
-.meduim {
+.medium {
     color: orange;
 }
 
@@ -137,4 +137,9 @@ ul {
     grid-template-columns: 1fr 1fr;
     justify-content: flex-start;
     gap: 10px;
+}
+
+/*TODO : I DON'T IT ISN'T WOKING*/
+.menu ul:nth-child(2) {
+    display: none;
 }

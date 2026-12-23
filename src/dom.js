@@ -1,4 +1,4 @@
-import { theList, createTodo, constructNewProject, menuItems, deleteTodo, deleteProject } from "./logic.js";
+import { theList, createTodo, constructNewProject, menuItems, deleteTodo, deleteProject, getProjectEntry, Todo } from "./logic.js";
 
 const body = document.querySelector("body");
 const app = document.createElement("div");
@@ -6,16 +6,19 @@ app.classList.add("app");
 body.append(app);
 
 console.log(theList);
-const currentList = theList;
+let currentLabel = "All";
 
 let isVisible = false;
 
-export function displayList() {
+export function displayList(label = currentLabel) {
+    const project = getProjectEntry(label);
+    currentLabel = project.label;
+    const currentList = project.list;
     app.replaceChildren();
 
     //change it to async and await
     setTimeout(() => {
-        for (let i = 0; i < currentList.length; i++) {
+        for (let j = 0; j < currentList.length; j++) {
 
             const containerTodo = document.createElement("div");
             const check = document.createElement("div");
@@ -25,11 +28,10 @@ export function displayList() {
             const priorityP = document.createElement("i");
             priorityP.className = "fa-brands fa-font-awesome";
             const completedP = document.createElement("P");
-            console.log("hi");
 
-            titleH.textContent = currentList[i].title;
-            descriptionP.textContent = currentList[i].description;
-            dueDateP.textContent = currentList[i].dueDate;
+            titleH.textContent = currentList[j].title;
+            descriptionP.textContent = currentList[j].description;
+            dueDateP.textContent = currentList[j].dueDate;
 
             check.classList.add("check");
             containerTodo.classList.add("containerTodo")
@@ -37,43 +39,47 @@ export function displayList() {
             descriptionP.classList.add("description");
             dueDateP.classList.add("dueDate");
 
-            if (currentList[i].priority == "low") {
+            if (currentList[j].priority == "low") {
                 priorityP.classList.add("low");
-            } else if (currentList[i].priority == "meduim") {
-                priorityP.classList.add("meduim");
+            } else if (currentList[j].priority == "medium") {
+                priorityP.classList.add("medium");
             } else {
                 priorityP.classList.add("high");
             }
 
+            //keeps the check mark when you switch between projects
+            const showCheck = () => {
+                check.replaceChildren();
+                check.classList.toggle("checked", currentList[j].completed);
+                if (currentList[j].completed) {
+                    const juste = document.createElement("i");
+                    juste.className = 'fa-solid fa-check';
+                    check.append(juste);
+                }
+            };
+            showCheck();
+
             //it these if elses goes well with all the solid principles?
             //shouldn't i use the togglecompleteedoto method from the class
             check.addEventListener("click", () => {
-                currentList[i].completed = !currentList[i].completed;
-                console.log(currentList[i]);
-                const juste = document.createElement("i");
-                if (currentList[i].completed == true) {
-                    check.classList.add("checked");
-                    juste.className = 'fa-solid fa-check';
-                    check.append(juste);
-                } else {
-                    check.classList.remove("checked");
-                    check.replaceChildren();
-                }
+                currentList[j].toggleCompleteTodo();
+                console.log(currentList[j]);
+                showCheck();
             });
 
             const editBtn = document.createElement('i');
             editBtn.className = 'fa-solid fa-pen';
             editBtn.classList.add("editBtn");
-            editBtn.addEventListener('click', function () {
-                //the methods inside the claass, how to acces them?
-                editTodoDom();
-                displayList();
+
+            editBtn.addEventListener('click', () => {
+                editTodoDom(currentList[j]);
             });
+
 
             const deleteBtn = document.createElement('i');
             deleteBtn.className = 'fa-solid fa-trash';
             deleteBtn.classList.add("deleteBtn");
-            let id = currentList[i].id;
+            let id = currentList[j].id;
             deleteBtn.addEventListener('click', function () {
                 deleteTodo(id);
                 displayList();
@@ -87,9 +93,57 @@ export function displayList() {
 
 }
 
-function editTodoDom() {
-    document.getElementById("inputTitle").value;
+function editTodoDom(Todo) {
+    const dialog = document.createElement('dialog');
+    dialog.addEventListener('close', () => dialog.remove());
+    const { formTitle, form, } = ShowTheForm();
+    formTitle.textContent = "Edit task";
 
+    const closeBtn = document.createElement("i");
+    closeBtn.className = 'fa-solid fa-x';
+    closeBtn.addEventListener('click', () => {
+        dialog.close();
+    });
+
+    const submitBtn = document.createElement('button');
+    submitBtn.type = 'submit';
+    submitBtn.classList.add("submitBtn");
+    submitBtn.textContent = 'Save';
+    submitBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        let title = document.getElementById("inputTitle").value;
+        let description = document.getElementById("inputDescription").value;
+        let dueDate = document.getElementById("inputDueDate").value;
+        let priority = document.getElementById("inputPriority").value;
+        let project = document.getElementById("selectProject").value;
+        dialog.close();
+
+        let oldProject = Todo.project;
+
+        Todo.editTodo(title, description, dueDate, priority, project, Todo.completed);
+        if (project !== oldProject) {
+            const oldFolder = getProjectEntry(oldProject);
+            const newFolder = getProjectEntry(project);
+
+            if (oldFolder.label !== "All") {
+                oldFolder.list = oldFolder.list.filter(t => t.id !== Todo.id);
+            }
+            if (newFolder.label !== "All") {
+                newFolder.list.push(Todo)
+            }
+        }
+
+        displayList();//Todo.project
+
+    });
+    dialog.append(closeBtn, formTitle, form, submitBtn);
+    body.append(dialog);
+    document.getElementById("inputTitle").value = Todo.title;
+    document.getElementById("inputDescription").value = Todo.description;
+    document.getElementById("inputDueDate").value = Todo.dueDate;
+    document.getElementById("inputPriority").value = Todo.priority;
+    document.getElementById("selectProject").value = Todo.project;
+    dialog.showModal();
 }
 
 export function displayNav() {
@@ -109,6 +163,7 @@ export function displayNav() {
 
 
     addnew.addEventListener("click", addNewTodo);
+    homebtn.addEventListener("click", () => displayList("All"));
     menubtn.addEventListener('click', () => {
         isVisible = !isVisible;
         isVisible ? displayMenu() : hideMenu();
@@ -150,6 +205,7 @@ export function displayMenu() {
         deleteProjectbtn.addEventListener("click", () => {
             deleteProject(label);
             displayMenu();
+            displayList();
         });
 
         ul.append(li, deleteProjectbtn);
@@ -169,7 +225,9 @@ export function displayMenu() {
 export function addNewTodo() {
 
     const dialog = document.createElement('dialog');
-    const { formTitle, ZTITLE, form } = ShowTheForm();
+    //remove the closed dialog, so the next one doesn't have duplicate ids
+    dialog.addEventListener('close', () => dialog.remove());
+    const { formTitle, form } = ShowTheForm();
 
     const closeBtn = document.createElement("i");
     closeBtn.className = 'fa-solid fa-x';
@@ -183,15 +241,15 @@ export function addNewTodo() {
     submitBtn.textContent = 'Save';
     submitBtn.addEventListener('click', (event) => {
         event.preventDefault();
-        dialog.close();
         let title = document.getElementById("inputTitle").value;
         let description = document.getElementById("inputDescription").value;
         let dueDate = document.getElementById("inputDueDate").value;
         let priority = document.getElementById("inputPriority").value;
         let project = document.getElementById("selectProject").value;
+        dialog.close();
 
         createTodo(title, description, dueDate, priority, project, false);
-
+        displayList();
 
     });
     dialog.append(closeBtn, formTitle, form, submitBtn);
@@ -251,7 +309,7 @@ function ShowTheForm() {
 
     const priorities = [
         { value: "low", label: "low", selected: false },
-        { value: "meduim", label: "meduim", selected: false },
+        { value: "medium", label: "medium", selected: false },
         { value: "high", label: "high", selected: false },
     ];
 
@@ -274,12 +332,11 @@ function ShowTheForm() {
     //selectProject.style.width = "350px";
     selectProject.id = 'selectProject';
 
-    menuItems.forEach(({ value, selected }) => {
+    //"All" is first, so it is the default
+    menuItems.forEach(({ label }) => {
         const option = document.createElement("option");
-        option.value = value;
-        if (selected) {
-            option.selected = true;
-        }
+        option.value = label;
+        option.textContent = label;
         selectProject.appendChild(option);
     });
 
@@ -287,14 +344,14 @@ function ShowTheForm() {
 
     form.reset();
 
-    displayList();
     return { formTitle, form };
 }
 
 export function addNewProject() {
     const dialog = document.createElement('dialog');
+    dialog.addEventListener('close', () => dialog.remove());
     const formTitle = document.createElement("p");
-    formTitle.textContent = "Add new task";
+    formTitle.textContent = "Add new project";
     formTitle.classList.add("formTitle");
 
     const closeBtn = document.createElement("i");

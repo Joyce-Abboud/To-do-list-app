@@ -1,5 +1,5 @@
 import "./styles.css";
-import { theList, Todo, createTodo, deleteTodo, selectTodoByProject } from "./logic.js";
+import { theList, Todo, createTodo, deleteTodo, menuItems } from "./logic.js";
 import { displayList, displayMenu, displayNav } from "./dom.js";
 
 const link = document.createElement('link');
@@ -8,14 +8,15 @@ link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.m
 document.head.appendChild(link);
 
 displayNav();
-displayList();
+displayList(menuItems[0]);
 
 
 //tests
-createTodo("el3ab", "cpm2", "lyoum", "meduim", "le3eb", true);
-createTodo("el3ab", "heartopia", "lyoum", "high", "le3eb", true);
-createTodo("ekooul", "apple", "lyoum", "low", "akel", true);
-selectTodoByProject("le3eb");
+createTodo("el3ab", "cpm2", "23-12-2026", "meduim", "le3eb", true);
+createTodo("el3ab", "heartopia", "24-12-2026", "high", "All", true);
+createTodo("ekooul", "apple", "23-12-2026", "low", "All", true);
 
-theList[2].editTodo("echrab", "m", "m", "m", "m", false);
-theList[2].toggleCompleteTodo();
+
+
+//theList[2].editTodo("echrab", "m", "m", "m", "le3eb", false);
+//theList[2].toggleCompleteTodo();
