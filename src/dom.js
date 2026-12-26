@@ -1,20 +1,23 @@
-import { theList, createTodo, constructNewProject, menuItems, deleteTodo, deleteProject, getProjectEntry, Todo } from "./logic.js";
+import { theList, createTodo, constructNewProject, menuItems, deleteTodo, deleteProject, getProjectEntry, Todo, todayList, load, save } from "./logic.js";
+import { format, parseISO, isValid } from "date-fns";
 
 const body = document.querySelector("body");
 const app = document.createElement("div");
 app.classList.add("app");
 body.append(app);
 
-console.log(theList);
 let currentLabel = "All";
 
 let isVisible = false;
+load();
 
-export function displayList(label = currentLabel) {
+export function displayList(label = currentLabel, list) {
+    console.log("displayList got:", label, list);
     const project = getProjectEntry(label);
     currentLabel = project.label;
-    const currentList = project.list;
+    const currentList = list ?? project.list;
     app.replaceChildren();
+
 
     //change it to async and await
     setTimeout(() => {
@@ -31,7 +34,9 @@ export function displayList(label = currentLabel) {
 
             titleH.textContent = currentList[j].title;
             descriptionP.textContent = currentList[j].description;
-            dueDateP.textContent = currentList[j].dueDate;
+            dueDateP.textContent = isValid(currentList[j].dueDate)
+                ? format(currentList[j].dueDate, "dd-MM-yyyy")
+                : "No due date";
 
             check.classList.add("check");
             containerTodo.classList.add("containerTodo")
@@ -65,6 +70,7 @@ export function displayList(label = currentLabel) {
                 currentList[j].toggleCompleteTodo();
                 console.log(currentList[j]);
                 showCheck();
+                save();
             });
 
             const editBtn = document.createElement('i');
@@ -73,6 +79,7 @@ export function displayList(label = currentLabel) {
 
             editBtn.addEventListener('click', () => {
                 editTodoDom(currentList[j]);
+                save();
             });
 
 
@@ -83,6 +90,7 @@ export function displayList(label = currentLabel) {
             deleteBtn.addEventListener('click', function () {
                 deleteTodo(id);
                 displayList();
+                save();
             });
 
             containerTodo.append(check, titleH, descriptionP, dueDateP, priorityP, completedP, editBtn, deleteBtn);
@@ -105,7 +113,9 @@ function editTodoDom(Todo) {
         dialog.close();
     });
 
+
     const submitBtn = document.createElement('button');
+
     submitBtn.type = 'submit';
     submitBtn.classList.add("submitBtn");
     submitBtn.textContent = 'Save';
@@ -113,7 +123,7 @@ function editTodoDom(Todo) {
         event.preventDefault();
         let title = document.getElementById("inputTitle").value;
         let description = document.getElementById("inputDescription").value;
-        let dueDate = document.getElementById("inputDueDate").value;
+        let dueDate = parseISO(document.getElementById("inputDueDate").value);
         let priority = document.getElementById("inputPriority").value;
         let project = document.getElementById("selectProject").value;
         dialog.close();
@@ -125,25 +135,38 @@ function editTodoDom(Todo) {
             const oldFolder = getProjectEntry(oldProject);
             const newFolder = getProjectEntry(project);
 
+            console.log(oldFolder);
+            console.log(newFolder);
+
             if (oldFolder.label !== "All") {
                 oldFolder.list = oldFolder.list.filter(t => t.id !== Todo.id);
+
+                console.log(oldFolder);
+                console.log(newFolder);
+
             }
             if (newFolder.label !== "All") {
-                newFolder.list.push(Todo)
+                newFolder.list.push(Todo);
+
+                console.log(oldFolder);
+                console.log(newFolder);
             }
         }
-
+        save();
         displayList();//Todo.project
+
 
     });
     dialog.append(closeBtn, formTitle, form, submitBtn);
     body.append(dialog);
     document.getElementById("inputTitle").value = Todo.title;
     document.getElementById("inputDescription").value = Todo.description;
-    document.getElementById("inputDueDate").value = Todo.dueDate;
+    document.getElementById("inputDueDate").value =
+        isValid(Todo.dueDate) ? format(Todo.dueDate, "yyyy-MM-dd") : "";
     document.getElementById("inputPriority").value = Todo.priority;
     document.getElementById("selectProject").value = Todo.project;
     dialog.showModal();
+    save();
 }
 
 export function displayNav() {
@@ -151,10 +174,12 @@ export function displayNav() {
     const menubtn = document.createElement("i");
     const homebtn = document.createElement("i");
     const addnew = document.createElement("i");
+    const today = document.createElement("i");
 
     menubtn.className = 'fa-solid fa-bars';
     homebtn.className = 'fa-solid fa-house';
     addnew.className = 'fa-solid fa-plus';
+    today.className = 'fa-solid fa-calendar';
 
     navbar.classList.add("navbar");
     menubtn.classList.add("menubtn");
@@ -169,7 +194,10 @@ export function displayNav() {
         isVisible ? displayMenu() : hideMenu();
     });
 
-    navbar.append(menubtn, homebtn, addnew);
+    today.addEventListener('click', () => displayList("All", todayList()));
+
+
+    navbar.append(menubtn, homebtn, addnew, today);
     body.append(navbar);
 
 }
@@ -243,7 +271,7 @@ export function addNewTodo() {
         event.preventDefault();
         let title = document.getElementById("inputTitle").value;
         let description = document.getElementById("inputDescription").value;
-        let dueDate = document.getElementById("inputDueDate").value;
+        let dueDate = parseISO(document.getElementById("inputDueDate").value);
         let priority = document.getElementById("inputPriority").value;
         let project = document.getElementById("selectProject").value;
         dialog.close();

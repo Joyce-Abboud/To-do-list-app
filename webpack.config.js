@@ -1,6 +1,8 @@
 import path from "node:path";
 import HtmlWebpackPlugin from "html-webpack-plugin";
 
+import CopyPlugin from "copy-webpack-plugin";
+
 export default {
     mode: "development",
     entry: "./src/index.js",
@@ -15,6 +17,8 @@ export default {
     },//idk if this is necesary
     plugins: [
         new HtmlWebpackPlugin({ template: "./src/template.html" }),
+        new CopyPlugin({ patterns: [{ from: "public", to: "." }] }),
+
     ],
     module: {
         rules: [

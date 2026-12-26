@@ -139,7 +139,6 @@ ul {
     gap: 10px;
 }
 
-/*TODO : I DON'T IT ISN'T WOKING*/
-.menu ul:nth-child(2) {
-    display: none;
+.deleteProjectbtn:not(.deleteProjectbtn ~ .deleteProjectbtn) {
+    opacity: 0;
 }
